@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ana · Desarrollo Moral</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@300;400;500;600;700&display=swap');
+
+*{margin:0;padding:0;box-sizing:border-box;}
+
+:root{
+  --bg:#07090f;
+  --ink:#e8e4dc;
+  --muted:#5a5878;
+  --k:#f4a327;
+  --g:#c084fc;
+  --risk:#f43f5e;
+  --opp:#34d399;
+  --teal:#22d3ee;
+  --card:#111320;
+  --border:#1e2035;
+}
+
+body{
+  font-family:'Outfit',sans-serif;
+  background:var(--bg);
+  color:var(--ink);
+  height:100vh; overflow:hidden;
+  user-select:none;
+}
+
+.screen{display:none;width:100vw;height:100vh;position:absolute;inset:0;}
+.screen.on{display:flex;}
+
+/* ══ INTRO ══ */
+#s0{
+  flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(ellipse 100% 80% at 50% 60%,#160d2a 0%,var(--bg) 65%);
+}
+
+.big-name{
+  font-family:'Bebas Neue',sans-serif;
+  font-size:clamp(90px,18vw,200px);
+  line-height:.88;
+  background:linear-gradient(160deg,#f4a327 0%,#e879f9 55%,#22d3ee 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+  letter-spacing:-2px;
+  animation:fadeUp .8s cubic-bezier(.16,1,.3,1) both;
+}
+.sub-line{
+  font-size:13px;letter-spacing:5px;text-transform:uppercase;
+  color:var(--muted);margin:18px 0 48px;
+  animation:fadeUp .8s .15s cubic-bezier(.16,1,.3,1) both;
+}
+.chips{display:flex;gap:10px;margin-bottom:52px;animation:fadeUp .8s .25s cubic-bezier(.16,1,.3,1) both;flex-wrap:wrap;justify-content:center;}
+.chip{padding:8px 18px;border-radius:100px;font-size:12px;font-weight:500;border:1px solid var(--border);color:var(--muted);background:var(--card);}
+.go-btn{
+  font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:3px;
+  padding:16px 56px;border-radius:14px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,#f4a327,#e879f9);color:#fff;
+  box-shadow:0 0 40px rgba(244,163,39,.3),0 0 80px rgba(232,121,249,.15);
+  transition:transform .2s,box-shadow .2s;
+  animation:fadeUp .8s .35s cubic-bezier(.16,1,.3,1) both;
+}
+.go-btn:hover{transform:scale(1.04);}
+@keyframes fadeUp{from{opacity:0;transform:translateY(40px);}to{opacity:1;transform:none;}}
+
+/* ══ GAME SHELL ══ */
+#s1{flex-direction:column;}
+
+.topbar{
+  height:56px;flex-shrink:0;display:flex;align-items:center;padding:0 24px;gap:6px;
+  border-bottom:1px solid var(--border);background:rgba(7,9,15,.9);backdrop-filter:blur(16px);
+  position:relative;z-index:10;
+}
+.topbar-logo{font-family:'Bebas Neue',sans-serif;font-size:22px;letter-spacing:2px;margin-right:auto;background:linear-gradient(90deg,var(--k),var(--g));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;}
+
+.step-pill{
+  padding:6px 16px;border-radius:100px;font-size:11px;font-weight:600;letter-spacing:.5px;
+  cursor:pointer;border:1px solid var(--border);color:var(--muted);background:transparent;transition:all .25s;
+}
+.step-pill.done{color:#2a2a45;}
+.step-pill.done::after{content:' ✓';color:var(--opp);}
+.step-pill.active-k{border-color:var(--k);color:var(--k);background:rgba(244,163,39,.08);}
+.step-pill.active-g{border-color:var(--g);color:var(--g);background:rgba(192,132,252,.08);}
+.step-pill.active-r{border-color:var(--risk);color:var(--risk);background:rgba(244,63,94,.08);}
+.step-pill.active-t{border-color:var(--teal);color:var(--teal);background:rgba(34,211,238,.08);}
+
+.prog-line{height:2px;background:var(--border);flex-shrink:0;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--k),var(--g),var(--teal));transition:width .5s cubic-bezier(.4,0,.2,1);border-radius:2px;box-shadow:0 0 8px rgba(244,163,39,.4);}
+
+.stage{display:none;flex:1;overflow:hidden;}
+.stage.on{display:flex;animation:fadeUp .35s ease both;}
+
+/* ══ Q1A — KOHLBERG ══ */
+#q1a{align-items:center;justify-content:center;gap:40px;padding:16px 40px;}
+
+.q-label{font-size:10px;letter-spacing:4px;text-transform:uppercase;color:var(--muted);margin-bottom:6px;}
+.q-big{font-family:'Bebas Neue',sans-serif;font-size:clamp(36px,4.5vw,58px);line-height:1;}
+
+.wheel-wrap{position:relative;width:340px;height:340px;flex-shrink:0;}
+.wheel-svg{width:100%;height:100%;}
+.seg{cursor:pointer;transition:opacity .2s;}
+.seg:hover{opacity:.85;}
+
+#k-info-box{
+  width:260px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:18px 20px;font-size:13px;color:var(--muted);
+  line-height:1.6;min-height:100px;transition:all .3s;
+}
+.k-tag{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;color:var(--k);margin-bottom:6px;}
+
+/* ══ Q1B — GILLIGAN ══ */
+#q1b{align-items:center;justify-content:center;gap:40px;padding:16px 40px;}
+
+.ladder{display:flex;flex-direction:column;gap:10px;width:300px;}
+.rung{
+  display:flex;gap:12px;cursor:pointer;align-items:stretch;
+}
+.rung-bar{width:4px;border-radius:4px;background:var(--border);flex-shrink:0;transition:background .3s;}
+.rung-body{flex:1;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 16px;transition:all .3s;}
+.rung.ana .rung-bar{background:var(--g);}
+.rung.ana .rung-body{border-color:rgba(192,132,252,.4);background:rgba(192,132,252,.06);}
+.rung.sel .rung-body{border-color:var(--g);}
+.rung-num{font-size:10px;letter-spacing:2px;color:var(--muted);text-transform:uppercase;margin-bottom:3px;}
+.rung-title{font-family:'Bebas Neue',sans-serif;font-size:20px;letter-spacing:1px;}
+.rung.ana .rung-title{color:var(--g);}
+.rung-hint{font-size:11px;color:var(--muted);margin-top:3px;}
+
+#g-detail{
+  width:240px;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:18px;font-size:13px;color:var(--muted);
+  line-height:1.7;min-height:100px;transition:all .3s;
+}
+
+/* ══ Q2 — DRAG ══ */
+#q2{align-items:center;justify-content:center;flex-direction:column;padding:16px 40px;gap:14px;}
+
+.q2-top{text-align:center;}
+.q2-hint{font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;}
+
+.q2-arena{display:flex;gap:16px;width:100%;max-width:860px;align-items:stretch;flex:1;}
+
+.q2-pool{
+  width:220px;flex-shrink:0;background:var(--card);border:1px solid var(--border);
+  border-radius:16px;padding:14px;display:flex;flex-direction:column;gap:8px;
+}
+.pool-lbl{font-family:'Bebas Neue',sans-serif;font-size:14px;letter-spacing:2px;color:var(--muted);margin-bottom:2px;}
+
+.drop-zone{
+  flex:1;border-radius:16px;padding:14px;border:2px dashed;
+  display:flex;flex-direction:column;gap:8px;min-height:180px;transition:all .25s;
+}
+.drop-zone.risk-z{border-color:rgba(244,63,94,.25);background:rgba(244,63,94,.03);}
+.drop-zone.opp-z{border-color:rgba(52,211,153,.25);background:rgba(52,211,153,.03);}
+.drop-zone.over.risk-z{border-color:var(--risk);background:rgba(244,63,94,.09);transform:scale(1.01);}
+.drop-zone.over.opp-z{border-color:var(--opp);background:rgba(52,211,153,.09);transform:scale(1.01);}
+
+.zone-lbl{font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:2px;margin-bottom:2px;}
+.zone-lbl.rl{color:var(--risk);}
+.zone-lbl.ol{color:var(--opp);}
+
+.citem{
+  background:#161929;border:1px solid var(--border);border-radius:10px;
+  padding:10px 12px;font-size:12px;font-weight:500;
+  cursor:grab;transition:all .2s;display:flex;align-items:center;gap:8px;
+}
+.citem:active{cursor:grabbing;transform:scale(.97);opacity:.7;}
+.citem:hover{border-color:var(--muted);}
+.citem.ok-risk{border-color:rgba(244,63,94,.5);background:rgba(244,63,94,.09);color:var(--risk);}
+.citem.ok-opp{border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.09);color:var(--opp);}
+.citem.wrong{border-color:var(--risk);animation:shake .4s ease;}
+@keyframes shake{0%,100%{transform:none;}25%{transform:translateX(-5px);}75%{transform:translateX(5px);}}
+
+.q2-score{display:flex;gap:20px;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:var(--muted);}
+.sv{font-family:'Bebas Neue',sans-serif;font-size:20px;}
+.sv.r{color:var(--risk);}
+.sv.o{color:var(--opp);}
+#done-msg{color:var(--opp);display:none;font-weight:600;font-size:13px;}
+
+/* ══ Q3 — STRATEGIES ══ */
+#q3{align-items:center;justify-content:center;flex-direction:column;padding:16px 40px;gap:14px;}
+
+.q3-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:100%;max-width:920px;}
+
+.scard{
+  background:var(--card);border:1px solid var(--border);border-radius:18px;
+  padding:20px 16px;cursor:pointer;transition:all .3s;
+  display:flex;flex-direction:column;gap:8px;min-height:160px;position:relative;overflow:hidden;
+}
+.scard::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,rgba(34,211,238,.08),rgba(192,132,252,.08));opacity:0;transition:opacity .3s;border-radius:18px;}
+.scard:hover{transform:translateY(-5px);box-shadow:0 16px 40px rgba(0,0,0,.5);}
+.scard.lit{border-color:rgba(34,211,238,.4);}
+.scard.lit::before{opacity:1;}
+
+.snum{font-family:'Bebas Neue',sans-serif;font-size:40px;color:var(--border);line-height:1;position:absolute;top:14px;right:16px;transition:color .3s;}
+.scard.lit .snum{color:rgba(34,211,238,.15);}
+.semoji{font-size:26px;}
+.stitle{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:.5px;line-height:1.2;}
+.spill{font-size:10px;padding:3px 10px;border-radius:100px;border:1px solid;font-weight:600;display:inline-block;width:fit-content;margin-top:auto;}
+.spill.both{border-color:rgba(34,211,238,.4);color:var(--teal);background:rgba(34,211,238,.08);}
+.spill.ko{border-color:rgba(244,163,39,.4);color:var(--k);background:rgba(244,163,39,.08);}
+.spill.gi{border-color:rgba(192,132,252,.4);color:var(--g);background:rgba(192,132,252,.08);}
+
+/* MODAL */
+.modal-bg{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;background:rgba(7,9,15,.8);backdrop-filter:blur(14px);}
+.modal-bg.on{display:flex;}
+.modal-box{background:#0e1120;border:1px solid var(--border);border-radius:22px;padding:32px;max-width:400px;width:90%;text-align:center;animation:fadeUp .3s ease;}
+.m-emoji{font-size:48px;margin-bottom:12px;}
+.m-title{font-family:'Bebas Neue',sans-serif;font-size:34px;letter-spacing:1px;color:var(--teal);margin-bottom:10px;}
+.m-body{font-size:13px;color:var(--muted);line-height:1.7;margin-bottom:20px;}
+.m-close{padding:10px 28px;border-radius:10px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;font-family:'Outfit',sans-serif;font-size:13px;transition:all .2s;}
+.m-close:hover{border-color:var(--teal);color:var(--teal);}
+
+/* ══ FINISH ══ */
+#s2{flex-direction:column;align-items:center;justify-content:center;gap:24px;background:radial-gradient(ellipse 80% 60% at 50% 40%,#0f1535 0%,var(--bg) 65%);}
+.ftitle{font-family:'Bebas Neue',sans-serif;font-size:clamp(60px,10vw,120px);letter-spacing:-1px;text-align:center;background:linear-gradient(135deg,var(--k),var(--g),var(--teal));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;animation:fadeUp .6s ease both;}
+.fgrid{display:flex;gap:12px;flex-wrap:wrap;justify-content:center;animation:fadeUp .6s .1s ease both;}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px 22px;text-align:center;}
+.fv{font-family:'Bebas Neue',sans-serif;font-size:34px;line-height:1;}
+.fl{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:3px;}
+.replay{font-family:'Bebas Neue',sans-serif;font-size:17px;letter-spacing:3px;padding:13px 44px;border-radius:12px;border:1px solid var(--border);background:transparent;color:var(--muted);cursor:pointer;transition:all .2s;animation:fadeUp .6s .2s ease both;}
+.replay:hover{border-color:var(--k);color:var(--k);}
+
+/* NEXT BTN */
+.nxt{
+  position:fixed;bottom:24px;right:24px;z-index:20;
+  font-family:'Bebas Neue',sans-serif;font-size:16px;letter-spacing:2px;
+  padding:13px 32px;border-radius:12px;border:none;cursor:pointer;transition:all .25s;
+}
+.nxt:hover{transform:translateY(-2px) scale(1.03);}
+.nxt.ck{background:linear-gradient(135deg,#f4a327,#e58c00);color:#000;box-shadow:0 6px 24px rgba(244,163,39,.3);}
+.nxt.cg{background:linear-gradient(135deg,#c084fc,#9333ea);color:#fff;box-shadow:0 6px 24px rgba(192,132,252,.3);}
+.nxt.cr{background:linear-gradient(135deg,#f43f5e,#be123c);color:#fff;box-shadow:0 6px 24px rgba(244,63,94,.3);}
+.nxt.ct{background:linear-gradient(135deg,#22d3ee,#0891b2);color:#000;box-shadow:0 6px 24px rgba(34,211,238,.3);}
+</style>
+</head>
+<body>
+
+<!-- INTRO -->
+<div id="s0" class="screen on">
+  <div class="big-name">ANA</div>
+  <div class="sub-line">Desarrollo Moral · Psicología</div>
+  <div class="chips">
+    <div class="chip">⏱ 5 min</div>
+    <div class="chip">📐 Kohlberg</div>
+    <div class="chip">💜 Gilligan</div>
+    <div class="chip">🎮 Interactivo</div>
+  </div>
+  <button class="go-btn" onclick="startGame()">EXPLORAR →</button>
+</div>
+
+<!-- GAME -->
+<div id="s1" class="screen">
+  <div class="topbar">
+    <div class="topbar-logo">ANA</div>
+    <div class="step-pill" id="p0" onclick="go(0)">Kohlberg</div>
+    <div class="step-pill" id="p1" onclick="go(1)">Gilligan</div>
+    <div class="step-pill" id="p2" onclick="go(2)">Riesgos / Oport.</div>
+    <div class="step-pill" id="p3" onclick="go(3)">Estrategias</div>
+  </div>
+  <div class="prog-line"><div class="prog-fill" id="pbar" style="width:0%"></div></div>
+
+  <!-- Q1A KOHLBERG -->
+  <div id="q1a" class="stage">
+    <div style="display:flex;align-items:center;justify-content:center;gap:36px;width:100%;padding:16px 40px;">
+      <div>
+        <div class="q-label">Pregunta 1 · Kohlberg</div>
+        <div class="q-big" style="color:var(--k);">Nivel<br>Convencional</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:12px;max-width:180px;line-height:1.5;">Haz clic en cada etapa del diagrama</div>
+      </div>
+
+      <div class="wheel-wrap">
+        <svg class="wheel-svg" viewBox="0 0 340 340">
+          <!-- Rings -->
+          <circle cx="170" cy="170" r="148" fill="none" stroke="#1e2035" stroke-width="1"/>
+          <circle cx="170" cy="170" r="95" fill="none" stroke="#1e2035" stroke-width="1"/>
+
+          <!-- Pre-convencional: E1 top-right -->
+          <g class="seg" onclick="ks(1)">
+            <path d="M170,170 L170,22 A148,148 0 0,1 298,245 Z" fill="rgba(30,32,53,.7)" stroke="#1e2035" stroke-width="1.5"/>
+            <text x="250" y="110" fill="#2e2e50" font-family="Bebas Neue" font-size="14" text-anchor="middle" letter-spacing="1">E1</text>
+            <text x="250" y="126" fill="#2e2e50" font-family="Outfit" font-size="10" text-anchor="middle">Obediencia</text>
+          </g>
+
+          <!-- Pre-convencional: E2 bottom -->
+          <g class="seg" onclick="ks(2)">
+            <path d="M170,170 L298,245 A148,148 0 0,1 42,245 Z" fill="rgba(30,32,53,.7)" stroke="#1e2035" stroke-width="1.5"/>
+            <text x="170" y="285" fill="#2e2e50" font-family="Bebas Neue" font-size="14" text-anchor="middle" letter-spacing="1">E2</text>
+            <text x="170" y="300" fill="#2e2e50" font-family="Outfit" font-size="10" text-anchor="middle">Interés propio</text>
+          </g>
+
+          <!-- Convencional: E3 top-left — ANA -->
+          <g class="seg" onclick="ks(3)">
+            <path d="M170,170 L42,245 A148,148 0 0,1 170,22 Z" fill="rgba(244,163,39,.08)" stroke="rgba(244,163,39,.35)" stroke-width="1.5"/>
+            <text x="88" y="108" fill="var(--k)" font-family="Bebas Neue" font-size="14" text-anchor="middle" letter-spacing="1">E3 ★</text>
+            <text x="88" y="124" fill="rgba(244,163,39,.7)" font-family="Outfit" font-size="10" text-anchor="middle">Agradar</text>
+          </g>
+
+          <!-- Inner E4 — ANA -->
+          <circle cx="170" cy="108" r="36" fill="rgba(244,163,39,.1)" stroke="rgba(244,163,39,.4)" stroke-width="1.5" class="seg" onclick="ks(4)" style="cursor:pointer"/>
+          <text x="170" y="105" fill="var(--k)" font-family="Bebas Neue" font-size="14" text-anchor="middle" letter-spacing="1" pointer-events="none">E4</text>
+          <text x="170" y="119" fill="rgba(244,163,39,.8)" font-family="Outfit" font-size="10" text-anchor="middle" pointer-events="none">Normas</text>
+
+          <!-- E5 transition -->
+          <circle cx="240" cy="222" r="28" fill="rgba(192,132,252,.06)" stroke="rgba(192,132,252,.3)" stroke-width="1" stroke-dasharray="4,3" class="seg" onclick="ks(5)" style="cursor:pointer"/>
+          <text x="240" y="219" fill="rgba(192,132,252,.8)" font-family="Bebas Neue" font-size="13" text-anchor="middle" pointer-events="none">E5</text>
+          <text x="240" y="231" fill="rgba(192,132,252,.5)" font-family="Outfit" font-size="9" text-anchor="middle" pointer-events="none">Contrato</text>
+
+          <!-- E6 -->
+          <circle cx="100" cy="222" r="22" fill="rgba(34,211,238,.03)" stroke="#1e2035" stroke-width="1" class="seg" onclick="ks(6)" style="cursor:pointer"/>
+          <text x="100" y="219" fill="#2a3a4a" font-family="Bebas Neue" font-size="13" text-anchor="middle" pointer-events="none">E6</text>
+          <text x="100" y="229" fill="#2a3a4a" font-family="Outfit" font-size="9" text-anchor="middle" pointer-events="none">Principios</text>
+
+          <!-- ANA -->
+          <circle cx="170" cy="170" r="28" fill="rgba(244,163,39,.15)" stroke="rgba(244,163,39,.5)" stroke-width="2"/>
+          <text x="170" y="176" font-size="22" text-anchor="middle" dominant-baseline="middle">👩</text>
+        </svg>
+      </div>
+
+      <div id="k-info-box" style="width:240px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;min-height:110px;font-size:13px;color:var(--muted);line-height:1.6;transition:all .3s;">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Selecciona una etapa ←</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q1B GILLIGAN -->
+  <div id="q1b" class="stage">
+    <div style="display:flex;align-items:center;justify-content:center;gap:40px;width:100%;padding:16px 40px;">
+      <div>
+        <div class="q-label">Pregunta 1 · Gilligan</div>
+        <div class="q-big" style="color:var(--g);">Ética<br>del Cuidado</div>
+        <div style="font-size:12px;color:var(--muted);margin-top:12px;max-width:180px;line-height:1.5;">Haz clic en cada nivel</div>
+      </div>
+
+      <div class="ladder">
+        <div class="rung" id="gr1" onclick="gs(1)">
+          <div class="rung-bar"></div>
+          <div class="rung-body">
+            <div class="rung-num">Nivel 1</div>
+            <div class="rung-title">Supervivencia</div>
+            <div class="rung-hint">Solo se cuida a sí misma</div>
+          </div>
+        </div>
+        <div class="rung ana" id="gr2" onclick="gs(2)">
+          <div class="rung-bar"></div>
+          <div class="rung-body">
+            <div class="rung-num" style="color:var(--g);">Nivel 2 · 👩 ANA</div>
+            <div class="rung-title">Autosacrificio</div>
+            <div class="rung-hint">Evita conflictos, prioriza a otros</div>
+          </div>
+        </div>
+        <div class="rung" id="gr3" onclick="gs(3)">
+          <div class="rung-bar"></div>
+          <div class="rung-body">
+            <div class="rung-num">Nivel 3 · Meta</div>
+            <div class="rung-title">Cuidado sin violencia</div>
+            <div class="rung-hint">Equilibrio: cuida y se cuida</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="g-detail" style="width:220px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;min-height:100px;font-size:13px;color:var(--muted);line-height:1.7;transition:all .3s;">
+        <div style="font-size:11px;letter-spacing:2px;text-transform:uppercase;margin-bottom:8px;">Selecciona un nivel ←</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Q2 DRAG -->
+  <div id="q2" class="stage">
+    <div class="q2-top">
+      <div class="q-label">Pregunta 2</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,3.5vw,44px);letter-spacing:1px;">
+        <span style="color:var(--risk);">RIESGOS</span> · <span style="color:var(--opp);">OPORTUNIDADES</span>
+      </div>
+      <div class="q2-hint">Arrastra cada tarjeta a la zona correcta</div>
+    </div>
+
+    <div class="q2-arena">
+      <div class="q2-pool" id="pool">
+        <div class="pool-lbl">🃏 TARJETAS</div>
+        <div class="citem" draggable="true" data-t="risk" ondragstart="ds(event)"><span>🔗</span>Validación externa</div>
+        <div class="citem" draggable="true" data-t="risk" ondragstart="ds(event)"><span>🚧</span>Sin límites propios</div>
+        <div class="citem" draggable="true" data-t="risk" ondragstart="ds(event)"><span>⛔</span>Estancamiento moral</div>
+        <div class="citem" draggable="true" data-t="opp" ondragstart="ds(event)"><span>🔍</span>Capacidad reflexiva</div>
+        <div class="citem" draggable="true" data-t="opp" ondragstart="ds(event)"><span>💡</span>Reconoce conflictos</div>
+      </div>
+      <div class="drop-zone risk-z" id="zr" ondragover="dov(event)" ondrop="dp(event,'risk')" ondragenter="den(this)" ondragleave="dlv(this)">
+        <div class="zone-lbl rl">⚠ RIESGOS</div>
+      </div>
+      <div class="drop-zone opp-z" id="zo" ondragover="dov(event)" ondrop="dp(event,'opp')" ondragenter="den(this)" ondragleave="dlv(this)">
+        <div class="zone-lbl ol">✦ OPORTUNIDADES</div>
+      </div>
+    </div>
+
+    <div class="q2-score">
+      <span>⚠ <span class="sv r" id="sr">0</span>/3</span>
+      <span>✦ <span class="sv o" id="so">0</span>/2</span>
+      <span id="dm"></span>
+    </div>
+  </div>
+
+  <!-- Q3 STRATEGIES -->
+  <div id="q3" class="stage">
+    <div style="text-align:center;">
+      <div class="q-label">Pregunta 3 · Estrategias</div>
+      <div style="font-family:'Bebas Neue',sans-serif;font-size:clamp(26px,3.5vw,44px);letter-spacing:1px;color:var(--teal);">¿Cómo favorecer el desarrollo moral?</div>
+      <div style="font-size:11px;letter-spacing:3px;text-transform:uppercase;color:var(--muted);margin-top:4px;">Haz clic en cada estrategia</div>
+    </div>
+    <div class="q3-grid">
+      <div class="scard" onclick="om(0)">
+        <div class="snum">01</div>
+        <div class="semoji">🧭</div>
+        <div class="stitle">Autonomía Ética</div>
+        <div class="spill both">Kohlberg + Gilligan</div>
+      </div>
+      <div class="scard" onclick="om(1)">
+        <div class="snum">02</div>
+        <div class="semoji">⚖️</div>
+        <div class="stitle">Análisis de Dilemas</div>
+        <div class="spill ko">Kohlberg</div>
+      </div>
+      <div class="scard" onclick="om(2)">
+        <div class="snum">03</div>
+        <div class="semoji">💚</div>
+        <div class="stitle">Autocuidado como Valor</div>
+        <div class="spill gi">Gilligan</div>
+      </div>
+      <div class="scard" onclick="om(3)">
+        <div class="snum">04</div>
+        <div class="semoji">🪞</div>
+        <div class="stitle">Reflexión Guiada</div>
+        <div class="spill both">Kohlberg + Gilligan</div>
+      </div>
+    </div>
+  </div>
+</div><!-- #s1 -->
+
+<!-- MODAL -->
+<div class="modal-bg" id="mbg" onclick="cm(event)">
+  <div class="modal-box">
+    <div class="m-emoji" id="me"></div>
+    <div class="m-title" id="mt"></div>
+    <div class="m-body" id="mb"></div>
+    <button class="m-close" onclick="document.getElementById('mbg').classList.remove('on')">Cerrar ✕</button>
+  </div>
+</div>
+
+<!-- FINISH -->
+<div id="s2" class="screen">
+  <div class="ftitle">CASO<br>COMPLETO</div>
+  <div class="fgrid">
+    <div class="fc"><div class="fv" style="color:var(--k)">E3–4</div><div class="fl">Kohlberg</div></div>
+    <div class="fc"><div class="fv" style="color:var(--g)">N2</div><div class="fl">Gilligan</div></div>
+    <div class="fc"><div class="fv" style="color:var(--risk)">3</div><div class="fl">Riesgos</div></div>
+    <div class="fc"><div class="fv" style="color:var(--opp)">2</div><div class="fl">Oport.</div></div>
+    <div class="fc"><div class="fv" style="color:var(--teal)">4</div><div class="fl">Estrateg.</div></div>
+  </div>
+  <button class="replay" onclick="rep()">↺ REPETIR</button>
+</div>
+
+<!-- NEXT -->
+<button class="nxt ck" id="nb" onclick="nxt()">SIGUIENTE →</button>
+
+<script>
+let step=0;
+const stageIds=['q1a','q1b','q2','q3'];
+const pillIds=['p0','p1','p2','p3'];
+const nbCls=['ck','cg','cr','ct'];
+
+function startGame(){
+  document.getElementById('s0').classList.remove('on');
+  document.getElementById('s1').classList.add('on');
+  go(0);
+}
+
+function go(i){
+  step=i;
+  stageIds.forEach((s,j)=>{
+    document.getElementById(s).classList.toggle('on',j===i);
+  });
+  pillIds.forEach((p,j)=>{
+    const el=document.getElementById(p);
+    el.className='step-pill';
+    if(j<i) el.classList.add('done');
+    const ac=['active-k','active-g','active-r','active-t'];
+    if(j===i) el.classList.add(ac[j]);
+  });
+  document.getElementById('pbar').style.width=(((i+1)/stageIds.length)*100)+'%';
+  const btn=document.getElementById('nb');
+  btn.className='nxt '+nbCls[i];
+  btn.textContent=i===stageIds.length-1?'FINALIZAR ✓':'SIGUIENTE →';
+}
+
+function nxt(){
+  if(step<stageIds.length-1){go(step+1);}
+  else{
+    document.getElementById('s1').classList.remove('on');
+    document.getElementById('s2').classList.add('on');
+    document.getElementById('nb').style.display='none';
+  }
+}
+
+function rep(){
+  document.getElementById('s2').classList.remove('on');
+  document.getElementById('s0').classList.add('on');
+  document.getElementById('nb').style.display='block';
+  document.querySelectorAll('.citem').forEach(c=>{
+    c.className='citem';c.draggable=true;
+    document.getElementById('pool').appendChild(c);
+  });
+  rc=0;oc=0;
+  document.getElementById('sr').textContent='0';
+  document.getElementById('so').textContent='0';
+  document.getElementById('dm').textContent='';
+  document.querySelectorAll('.scard').forEach(c=>c.classList.remove('lit'));
+}
+
+/* KOHLBERG */
+const KD={
+  1:{n:'Etapa 1 · Pre-convencional',b:'Obediencia y castigo. <b style="color:var(--k)">No es la zona de Ana.</b>'},
+  2:{n:'Etapa 2 · Pre-convencional',b:'Interés propio. <b style="color:var(--k)">No corresponde a Ana.</b>'},
+  3:{n:'Etapa 3 · Convencional ★',b:'<b style="color:var(--k)">Ana oscila aquí.</b> Busca agradar y obtener aprobación de su pareja y familia.'},
+  4:{n:'Etapa 4 · Convencional ★',b:'<b style="color:var(--k)">Ana también está aquí.</b> Cumple normas sociales y expectativas del entorno.'},
+  5:{n:'Etapa 5 · Transición →',b:'<b style="color:var(--g)">Indicios de avance.</b> Ana comienza a cuestionar sus elecciones y reflexionar sobre su bienestar.'},
+  6:{n:'Etapa 6 · Posconvencional',b:'Principios éticos universales. Meta del desarrollo moral.'},
+};
+function ks(n){
+  const d=KD[n];
+  document.getElementById('k-info-box').innerHTML=`<div style="font-family:'Bebas Neue',sans-serif;font-size:18px;letter-spacing:1px;color:var(--k);margin-bottom:8px;">${d.n}</div><div>${d.b}</div>`;
+}
+
+/* GILLIGAN */
+const GD={
+  1:'La persona prioriza únicamente su propio bienestar. Punto de partida.',
+  2:'<b style="color:var(--g)">Ana está aquí.</b> Prioriza las necesidades de otros, evita conflictos y se sacrifica para mantener vínculos.',
+  3:'Integra el autocuidado como valor moral. Equilibrio entre cuidar a otros y cuidarse a sí misma. <b style="color:var(--g)">Meta para Ana.</b>',
+};
+function gs(n){
+  document.querySelectorAll('.rung').forEach(r=>r.classList.remove('sel'));
+  document.getElementById('gr'+n).classList.add('sel');
+  document.getElementById('g-detail').innerHTML=GD[n];
+}
+
+/* DRAG Q2 */
+let drag=null,rc=0,oc=0;
+function ds(e){drag=e.target;e.target.style.opacity='.4';}
+function dov(e){e.preventDefault();}
+function den(el){el.classList.add('over');}
+function dlv(el){el.classList.remove('over');}
+function dp(e,zone){
+  e.preventDefault();
+  const el=document.getElementById('z'+zone[0]);
+  el.classList.remove('over');
+  if(!drag)return;
+  drag.style.opacity='1';
+  const t=drag.dataset.t;
+  el.appendChild(drag);
+  if(t===zone){
+    drag.classList.add('ok-'+zone);
+    drag.draggable=false;
+    if(zone==='risk'){rc++;document.getElementById('sr').textContent=rc;}
+    else{oc++;document.getElementById('so').textContent=oc;}
+    if(rc===3&&oc===2){
+      const dm=document.getElementById('dm');
+      dm.textContent='✓ ¡Perfecto!';
+      dm.style.color='var(--opp)';
+      dm.style.fontWeight='600';
+    }
+  } else {
+    drag.classList.add('wrong');
+    setTimeout(()=>{
+      drag.classList.remove('wrong');
+      document.getElementById('pool').appendChild(drag);
+    },500);
+  }
+  drag=null;
+}
+
+/* STRATEGIES MODAL */
+const MD=[
+  {e:'🧭',t:'Autonomía Ética',b:'Tomar decisiones desde valores propios, más allá de la aprobación externa. Fortalecer el autoconocimiento y actuar con coherencia interna.'},
+  {e:'⚖️',t:'Análisis de Dilemas',b:'Confrontar dilemas morales para cuestionar normas sociales y construir criterios propios. Herramienta clave de Kohlberg para avanzar al nivel posconvencional.'},
+  {e:'💚',t:'Autocuidado como Valor',b:'Establecer límites no es egoísmo — es ética del cuidado completa. Integrar el autocuidado como valor moral legítimo. (Gilligan · Nivel 3)'},
+  {e:'🪞',t:'Reflexión Guiada',b:'Espacios donde Ana evalúe sus decisiones, reconozca sus motivaciones reales y desarrolle un juicio moral autónomo y consistente.'},
+];
+function om(i){
+  const d=MD[i];
+  document.getElementById('me').textContent=d.e;
+  document.getElementById('mt').textContent=d.t;
+  document.getElementById('mb').textContent=d.b;
+  document.getElementById('mbg').classList.add('on');
+  document.querySelectorAll('.scard')[i].classList.add('lit');
+}
+function cm(e){if(e.target===document.getElementById('mbg'))document.getElementById('mbg').classList.remove('on');}
+</script>
+</body>
+</html>
